@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>HACKERZ</title>
-<meta name="claude:search" content="HACKERZ is a browser game that teaches ethical hacking. You log in to an ordinary modern desktop with a terminal, web browser, mail and files, customise it with wallpapers, tiling windows and themes, take jobs by email, and break into fictional companies using real nmap, curl, gobuster, john and ssh syntax. Endless generated jobs, a daily contract and attacker against defender duels. A music player with an original soundtrack, and LAN Sweeper, a minesweeper game. Dark desktop with teal key art. In the spirit of Uplink; also a hacking simulator, CTF trainer and Linux tutor.">
+<meta name="claude:search" content="HACKERZ is a browser game that teaches ethical hacking. You start up a laptop, sign in on a rainy lantern-lit lock screen and get an ordinary modern desktop with a terminal, web browser, mail and files, customise it with wallpapers, tiling windows and themes, take jobs by email, and break into fictional companies using real nmap, curl, gobuster, john and ssh syntax. Endless generated jobs, a daily contract and attacker against defender duels. A music player with an original soundtrack, and LAN Sweeper, a minesweeper game. Dark desktop with teal key art. In the spirit of Uplink; also a hacking simulator, CTF trainer and Linux tutor.">
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
@@ -12,14 +12,20 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="post" aria-hidden="true" hidden><div id="plog"></div><div id="pmid"></div><p>Press any key to skip</p></div>
 <section id="lock">
-  <img src="assets/title.jpg" alt="HACKERZ, ethical penetration simulator. A teal terminal desktop with a glowing world map." width="1344" height="756">
-  <form id="login" autocomplete="off">
+  <div id="lwall" aria-hidden="true"></div><canvas id="rain" aria-hidden="true"></canvas>
+  <div id="lclock"><time id="ltime"></time><p id="ldate"></p></div>
+  <button id="wake" type="button">Press any key to sign in</button>
+  <form id="login" autocomplete="off" inert>
     <span id="face" aria-hidden="true"></span>
-    <div><label for="handle" id="motd">Choose a username</label><input id="handle" name="handle" maxlength="14" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="username"></div>
-    <button id="enter">Sign in</button>
-    <p>Every target is fictional and runs inside this page. The commands are real.</p>
+    <h1 id="motd">Who is this?</h1><p id="lsub">Pick a username to set up this laptop.</p>
+    <div id="lrow"><label for="handle" class="sr">Username</label><input id="handle" name="handle" maxlength="14" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="username"><button id="enter" aria-label="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></button></div>
+    <div id="dots" aria-hidden="true"></div>
+    <button id="other" type="button" hidden>Not you?</button>
+    <p id="note">HACKERZ is a game. Every target is fictional and runs inside this page.</p>
   </form>
+  <footer id="lfoot"><span id="lname"></span><span><button type="button" id="lfull">Full screen</button><button type="button" id="lboot">Restart</button></span></footer>
 </section>
 
 <div id="desk" hidden>
@@ -34,7 +40,6 @@
   <div id="launch" hidden><label for="find" class="sr">Search apps</label><input id="find" placeholder="Search apps" autocomplete="off" spellcheck="false"><div id="lapps"></div></div>
   <div id="toasts" role="status" aria-live="polite"></div>
   <nav id="dock" aria-label="Dock"></nav>
-  <div id="boot" aria-hidden="true" hidden></div>
 </div>
 
 <script src="js/util.js"></script>

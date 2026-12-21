@@ -31,11 +31,11 @@ def type_(pg, c):
     i = pg.locator('.w.term.on .tline input'); i.fill(c); i.press('Enter')
     pg.wait_for_function("(()=>{const t=OS.wins.find(w=>w.id==='term').T;return !t.busy||t.waiting})()", timeout=20000)
 def signin(pg, name):
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.fill('#handle', name); pg.click('#enter'); pg.wait_for_function('live'); pg.evaluate('G.speed=0.02')
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.wait_for_timeout(200); pg.keyboard.press('Enter'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.fill('#handle', name); pg.click('#enter'); pg.wait_for_function('live'); pg.evaluate('G.speed=0.02')
 with sync_playwright() as p:
     b = p.chromium.launch(); cx = b.new_context(viewport={'width': 1440, 'height': 860}); pg = cx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.wait_for_timeout(500); snap = lambda n, q=None: shots and (q or pg).screenshot(path=str(shots / f'{n}.png')); snap('lock')
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.wait_for_timeout(1500); snap = lambda n, q=None: shots and (q or pg).screenshot(path=str(shots / f'{n}.png')); snap('boot'); pg.wait_for_timeout(2200); snap('lock'); pg.keyboard.press('i'); pg.wait_for_timeout(700); check(pg.input_value('#handle') == 'i', 'typing on the lock screen starts the sign-in'); pg.keyboard.type('an'); check(pg.input_value('#handle') == 'ian', 'the name box takes the rest of the typing'); snap('signin'); pg.fill('#handle', '123'); pg.keyboard.press('Enter'); check('letters' in pg.inner_text('#lsub'), 'a bad username is explained'); pg.fill('#handle', 'ian'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500); snap('unlock'); pg.wait_for_function('live'); pg.evaluate('localStorage.clear();sessionStorage.clear();live=false')
     signin(pg, 'Ian'); pg.wait_for_timeout(2300); snap('desktop')
     pg.click('.toast'); pg.click('[data-take=c0]'); type_(pg, 'nmap 10.20.1.5'); check('sudo apt install nmap' in pg.inner_text('.tlog'), 'tools are missing until installed'); type_(pg, 'sudo apt install nmap gobuster john hashid redis-tools whatweb'); snap('first-job')
     for cid, cmds in RUNS.items():
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     d1.evaluate(f"duBlock('{ip}')"); d2.wait_for_function('G.cut'); type_(d2, 'curl http://' + m['ip'] + '/'); check('timed out' in d2.inner_text('.tlog'), 'a block cuts the attacker off'); type_(d2, 'rotate'); check(d2.evaluate('!G.cut&&G.exit') != ip, 'rotate gives a new address')
     d1.evaluate("G.speed=1;DU.at=(ms,f)=>setTimeout(f,50);duClose(DU.mods[3])"); d2.wait_for_function('DU.closed.size===1'); snap('attack', d2); snap('defend-live', d1); d2.fill('#du-code', m['c']); d2.click('#du-f button'); d2.wait_for_function('DU.over'); d1.wait_for_function('DU.over'); check(d2.evaluate('DU.over[0]') and not d1.evaluate('DU.over[0]'), 'both sides agree who won'); snap('duel-end', d2)
     # reload keeps progress
-    pg.reload(); pg.click('#enter'); pg.wait_for_function('live'); check(pg.evaluate("[S.money>0,G.cur.id,Object.keys(S.done).length,S.gd]") == [True, 'c1', 9, 1], 'progress survives a reload')
+    pg.reload(); pg.wait_for_timeout(500); snap('lock2'); pg.keyboard.press('Enter'); pg.wait_for_timeout(600); snap('signin-back'); pg.keyboard.press('Enter'); pg.wait_for_function('live'); check(pg.evaluate("[S.money>0,G.cur.id,Object.keys(S.done).length,S.gd]") == [True, 'c1', 9, 1], 'progress survives a reload')
     for n, w, h in (('pane', 760, 860), ('phone', 390, 800)):
         pg.set_viewport_size({'width': w, 'height': h})
         for a in ('mail', 'term', 'browser', 'online', 'set', 'files'): pg.evaluate(f"OS.open('{a}')"); pg.wait_for_timeout(120); (a in ('mail', 'term', 'browser')) and snap(f'{n}-{a}')
