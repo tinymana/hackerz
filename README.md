@@ -4,13 +4,15 @@ An ethical hacking game in the browser. You sign in to an ordinary desktop compu
 
 Every target is simulated inside the page and uses a private or documentation address. No command ever touches a real network. The only network requests the game makes are for fonts, leaderboards and live duels.
 
+Play: https://tinymana.github.io/hackerz/play/
+
 ## Run it
 
 No build step and no dependencies.
 
     python3 -m http.server 8000
 
-Then open http://localhost:8000. Any static host works (GitHub Pages, Vercel, Netlify): serve the repo root.
+Then open http://localhost:8000 for the website, or http://localhost:8000/play/ for the game. Any static host works (GitHub Pages, Vercel, Netlify): serve the repo root.
 
 ## Contracts
 
@@ -38,6 +40,8 @@ Duels work against the computer with no setup. Leaderboards and duels between pe
 
 ## Files
 
+- `index.html` and `js/site.js`: the website, with a small working terminal.
+- `play/index.html`: the game.
 - `js/world.js`: story contracts and the field manual.
 - `js/gen.js`: endless jobs, the daily contract and their questions. Add a technique by adding an entry to `MODS`.
 - `js/shell.js`: the simulated shell, file permissions, HTTP and every command.
@@ -66,6 +70,10 @@ The four tracks in `assets/music` were generated with ElevenLabs Music for this 
     python3 test/playthrough.py [folder-for-screenshots]
 
 It plays the story, a generated job, and duels through the real page.
+
+    python3 test/site.py [folder-for-screenshots]
+
+It checks the website and its terminal.
 
     node test/generated.js 500
 

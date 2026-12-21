@@ -2,54 +2,143 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>HACKERZ</title>
-<meta name="claude:search" content="HACKERZ is a browser game that teaches ethical hacking. You log in to an ordinary modern desktop with a terminal, web browser, mail and files, customise it with wallpapers, tiling windows and themes, take jobs by email, and break into fictional companies using real nmap, curl, gobuster, john and ssh syntax. Endless generated jobs, a daily contract and attacker against defender duels. A music player with an original soundtrack, and LAN Sweeper, a minesweeper game. Dark desktop with teal key art. In the spirit of Uplink; also a hacking simulator, CTF trainer and Linux tutor.">
+<title>HACKERZ, the ethical hacking game</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Learn ethical hacking on a simulated computer. Real commands, fictional targets, endless jobs.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<meta name="description" content="Break into fictional companies that hired you to. A free browser game with a real-feeling Linux desktop, real commands, endless jobs and live duels.">
+<meta property="og:title" content="HACKERZ, the ethical hacking game">
+<meta property="og:description" content="Break into fictional companies that hired you to. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tinymana.github.io/hackerz/">
+<meta property="og:image" content="https://tinymana.github.io/hackerz/assets/site/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23062021'/%3E%3Cpath d='M8 10l6 6-6 6M17 22h8' fill='none' stroke='%236ff0b4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#dcefea;--dim:#9dbbb5;--mint:#6ff0b4;--deep:#04191a;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#010b0c;color:var(--ink);font:17px/1.6 Geist,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}h2{font:800 clamp(29px,4.4vw,48px)/1.08 var(--mono);letter-spacing:-.03em;text-wrap:balance}h3{font-size:20px;font-weight:600;line-height:1.3}
+a{color:var(--mint)}img{display:block;max-width:100%;height:auto}.dim{color:var(--dim)}code{font-family:var(--mono);font-size:.92em;color:var(--mint)}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(20px,4vw)}section{padding-block:clamp(56px,8vw,112px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 30px;border-radius:12px;background:var(--mint);color:#04231a;font-weight:600;font-size:18px;text-decoration:none;border:0;cursor:pointer}.btn:hover{background:#a8ffd6}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<section id="lock">
-  <img src="assets/title.jpg" alt="HACKERZ, ethical penetration simulator. A teal terminal desktop with a glowing world map." width="1344" height="756">
-  <form id="login" autocomplete="off">
-    <span id="face" aria-hidden="true"></span>
-    <div><label for="handle" id="motd">Choose a username</label><input id="handle" name="handle" maxlength="14" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="username"></div>
-    <button id="enter">Sign in</button>
-    <p>Every target is fictional and runs inside this page. The commands are real.</p>
-  </form>
+
+<style>
+.hero{position:relative;padding:0;min-height:min(100svh,56.25vw);overflow:hidden}.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(#010b0c00,var(--deep))}
+.pitch{position:absolute;z-index:1;left:7.2vw;top:37.5%;width:32vw;min-width:430px;padding:clamp(20px,2.1vw,34px);background:#051617f7;border:1px solid #3c9786;border-radius:14px;display:grid;gap:14px;justify-items:start}
+.pitch h1{font-size:clamp(23px,2.1vw,34px);line-height:1.18;font-weight:600;color:#fff;text-wrap:balance}.pitch p{color:#c4dcd6}.pitch .btn{width:100%}
+nav{position:absolute;z-index:2;top:0;right:0;padding:20px max(20px,4vw);display:flex;gap:24px}nav a{color:#e8fff7;text-decoration:none;font-weight:500;text-shadow:0 1px 8px #000,0 0 3px #000}nav a:hover{text-decoration:underline}
+@media(max-width:1000px){.hero{min-height:0}.hero>img{position:static;height:auto;aspect-ratio:1.25;object-position:12% 0}.hero::after{display:none}.pitch{position:relative;left:auto;top:auto;width:auto;min-width:0;margin:-19vw max(20px,4vw) 0}nav{display:none}}
+</style>
+<header class="hero">
+  <img src="assets/title.jpg" width="1344" height="756" alt="HACKERZ, ethical penetration simulator. A teal terminal desktop with a glowing world map." fetchpriority="high">
+  <nav aria-label="Page"><a href="#try">Try it</a><a href="#duels">Duels</a><a href="#music">Music</a><a href="#questions">Questions</a></nav>
+  <div class="pitch">
+    <h1>Break into companies that hired you to.</h1>
+    <p>An ordinary computer, a terminal, and one address. How you get in is up to you. The companies are made up. The commands are real.</p>
+    <a class="btn" href="play/">Play now</a>
+    <p class="dim">Free, in your browser. Nothing to install.</p>
+  </div>
+</header>
+
+<style>
+#try{background:var(--deep)}.try{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}.try>div:first-child{display:grid;gap:18px}
+.scr{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #2c5551,0 30px 80px #000a;background:#061110;display:flex;flex-direction:column;height:500px}.scr header{padding:12px 18px;background:#14282a;font-size:15px;color:#bcd6d0}
+.log{flex:1;overflow:auto;padding:16px 18px;font:14.5px/1.55 var(--mono);cursor:text}.log div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.55em}.log .c{color:#fff}.log .c span,.scr label{color:var(--mint)}.log .err{color:#ff9a8a}.log .win{color:#ffd27d}.log .dim{opacity:.65}
+.scr form{display:flex;gap:1ch;font:14.5px/1.55 var(--mono)}.scr label{white-space:pre}.scr input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;padding:0;caret-color:var(--mint)}
+.next{display:flex;flex-wrap:wrap;gap:8px}.next button{font:14px var(--mono);color:var(--mint);background:#0c3131;border:1px solid #2c6660;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;overflow-wrap:anywhere}.next button:hover{background:#124545}
+@media(max-width:860px){.try{grid-template-columns:minmax(0,1fr)}.scr{height:440px}.scr input{font-size:16px}}
+</style>
+<section id="try"><div class="in try">
+  <div>
+    <h2>Start here. A library wants to know if it is safe.</h2>
+    <p>This is the game's own terminal, working inside this page. Brightwater Library asked you to test the server at <code>10.20.1.5</code>. See what it lets a stranger do.</p>
+    <p class="dim">Type a command, or press one of these.</p>
+    <div class="next" id="next"></div>
+  </div>
+  <div class="scr"><header>guest@kestrel: ~</header><div class="log" id="scr"><div id="log" aria-live="polite"></div><form id="line" autocomplete="off"><label for="cmd" id="ps">guest@kestrel:~$</label><input id="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Command line"></form></div></div>
+</div></section>
+
+<style>
+#work{background:var(--mint);color:#04231a}#work .in{display:grid;gap:clamp(28px,4vw,52px)}#work h2{max-width:18ch}.shot{border-radius:14px;box-shadow:0 26px 70px #00201a80;width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}.three h3{margin-bottom:6px}@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="work"><div class="in">
+  <h2>No checklist. You get an address and a goal.</h2>
+  <img class="shot" src="assets/site/desk.webp" width="1700" height="1062" loading="lazy" alt="The game's desktop with a terminal, a job email and the client's website side by side.">
+  <div class="three">
+    <div><h3>A job lands in your mail</h3><p>It says what they want tested and what you may not touch. Everything after that is your call.</p></div>
+    <div><h3>You find your own way in</h3><p>Scan it, open its website, read its cookies, crack a password. Most jobs have more than one weak spot, and being noisy gets you blocked.</p></div>
+    <div><h3>You write the report</h3><p>They pay for each hole you can prove. Then you see what you missed, why it matters, and how it should be fixed.</p></div>
+  </div>
+</div></section>
+
+<style>
+#learn{background:#072426}#learn .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,5vw,72px)}#learn .a{display:grid;gap:18px;align-content:start}.big{font:800 clamp(76px,11vw,148px)/.85 var(--mono);color:var(--mint);letter-spacing:-.06em}
+.tq{columns:2;column-gap:44px;padding:0;list-style:none}.tq li{break-inside:avoid;padding:12px 0;border-bottom:1px solid #1e4a4b}.tq b{display:block;font-weight:600}.tq span{color:var(--dim);font-size:15.5px}
+@media(max-width:900px){#learn .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.tq{columns:1}}
+</style>
+<section id="learn"><div class="in">
+  <div class="a"><p class="big">17</p><h2>techniques, mixed into jobs that never run out</h2><p>Nine story jobs teach the basics. After that the game builds new companies for as long as you keep playing, and leans towards what you have not seen yet or got wrong last time.</p><p class="dim">Every technique comes with its defence, because half of the job is telling people how to fix it.</p></div>
+  <ul class="tq">
+    <li><b>Open file servers</b><span>When a guest can walk in</span></li><li><b>Hidden web pages</b><span>Backups nobody links to</span></li><li><b>Published code folders</b><span>Secrets inside .git</span></li><li><b>Open databases</b><span>Caches that answer anyone</span></li><li><b>Leaked login keys</b><span>A password in a file</span></li><li><b>SQL injection</b><span>When a search box talks to the database</span></li><li><b>Path traversal</b><span>Climbing out of a folder</span></li><li><b>Broken access control</b><span>Changing one number in a link</span></li><li><b>Cookie tampering</b><span>Telling the site you are an admin</span></li><li><b>Loose admin rights</b><span>One harmless tool too many</span></li><li><b>SUID programs</b><span>Borrowing root for a moment</span></li><li><b>Scheduled jobs</b><span>Leaving root a note</span></li><li><b>Shell history</b><span>What the last person typed</span></li><li><b>Password backups</b><span>The copy they forgot to lock</span></li><li><b>Login attacks</b><span>Finding the intruder in a log</span></li><li><b>Web attacks</b><span>One success among a hundred misses</span></li><li><b>Password audits</b><span>Why Summer2026! is a bad idea</span></li>
+  </ul>
+</div></section>
+
+<style>
+#duels{padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;background:linear-gradient(90deg,#5e1730 50%,#10365c 50%)}#duels .mid{grid-column:1/-1;padding-top:clamp(56px,8vw,112px)}#duels .mid h2{text-align:center;max-width:20ch;margin:0 auto 36px;color:#fff}#duels .shot{max-width:1000px;margin:0 auto}
+.side{padding:clamp(28px,4vw,56px) max(20px,4vw) clamp(56px,7vw,96px);display:grid;gap:8px;align-content:start}.side>*{max-width:440px}.side.r{justify-items:end;text-align:right}.side h3{font:800 clamp(26px,3.4vw,40px)/1 var(--mono);color:#fff}.side.r h3{color:#ff9db8}.side.b h3{color:#8fd0ff}
+@media(max-width:700px){#duels{background:linear-gradient(#5e1730 0 50%,#10365c 50%);grid-template-columns:1fr}.side.r{justify-items:start;text-align:left;background:#5e1730}.side.b{background:#10365c}#duels .mid{background:#33183a}}
+</style>
+<section id="duels">
+  <div class="mid in"><h2>Eight minutes. One breaks in, one guards the door.</h2><img class="shot" src="assets/site/duel.webp" width="1700" height="1062" loading="lazy" alt="Defending in a duel: a live server log on the left, the clock and weak spots on the right."></div>
+  <div class="side r"><h3>Attack</h3><p>Find a hole and become the administrator before time runs out. Everything you do shows up in the other player's log.</p></div>
+  <div class="side b"><h3>Defend</h3><p>Spot the intruder among the customers and block them. You can close three holes. You cannot close them all.</p></div>
 </section>
 
-<div id="desk" hidden>
-  <div id="wall" aria-hidden="true"></div>
-  <header id="top">
-    <button id="sys" aria-label="System menu"></button><button id="appname">Desktop</button><button id="winm">Windows</button><button id="apps" aria-expanded="false">Apps</button><button id="jobchip" hidden></button><button id="clock" aria-label="Quick settings"></button>
-    <span id="trace" hidden><span>Trace</span><i><u id="riskbar"></u></i><em id="risk">0%</em></span><button id="mus" aria-label="Play music">&#9654; Music</button><button id="snd" aria-pressed="false">Clicks off</button><span id="who"></span>
-  </header>
-  <main id="wins"><div id="snap"></div></main>
-  <div id="menu" role="menu" hidden></div>
-  <div id="quick" hidden></div>
-  <div id="launch" hidden><label for="find" class="sr">Search apps</label><input id="find" placeholder="Search apps" autocomplete="off" spellcheck="false"><div id="lapps"></div></div>
-  <div id="toasts" role="status" aria-live="polite"></div>
-  <nav id="dock" aria-label="Dock"></nav>
-  <div id="boot" aria-hidden="true" hidden></div>
-</div>
+<style>
+#desk{background:#150a26}#desk .in{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:clamp(28px,4vw,60px);align-items:center}#desk .t{display:grid;gap:16px}@media(max-width:860px){#desk .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="desk"><div class="in">
+  <img class="shot" src="assets/site/custom.webp" width="1700" height="1062" loading="lazy" alt="The desktop restyled with a neon wallpaper, the dock on the left, a rose terminal, the music player and LAN Sweeper.">
+  <div class="t"><h2>It is your computer. Make a mess.</h2><p>Lantern OS has wallpapers, themes, tiling windows and a dock that swells under the pointer. Use your own picture. Move things around.</p><p>There is a small internet to wander, with a newspaper that reports on your jobs and a forum that sometimes knows something about your client. And LAN Sweeper, for when you should be working.</p></div>
+</div></section>
+
+<style>
+#music{background:var(--deep)}#music h2{margin-bottom:12px}.trk{display:grid;gap:10px;margin-top:34px}.trk button{display:grid;grid-template-columns:52px minmax(150px,1fr) minmax(0,3fr) auto;gap:20px;align-items:center;text-align:left;padding:14px 22px 14px 14px;border:0;border-radius:14px;background:var(--c);color:#fff;font:inherit;cursor:pointer;min-height:80px}.trk button:hover{filter:brightness(1.12)}.trk i{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}.trk i svg{width:20px;height:20px;fill:#14201f}.trk b{display:block;font-weight:600;font-size:19px;line-height:1.3}.trk .w{position:relative;height:46px}.trk .w svg{position:absolute;inset:0;width:100%;height:100%}.trk .w div{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}.trk em{font-style:normal;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.trk button{grid-template-columns:52px minmax(0,1fr) auto}.trk .w{display:none}}
+</style>
+<section id="music"><div class="in"><h2>Something to break in to</h2><p>Four original tracks play while you work. A fifth station writes itself as you go, and speeds up when someone is on to you.</p><div class="trk" id="trk"></div></div></section>
+
+<style>
+#questions{background:#e9f3ef;color:#10201e}#questions .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,72px)}#questions a{color:#086549}dl{display:grid;gap:26px}dt{font-weight:600;font-size:20px;line-height:1.3;margin-bottom:5px}dd{max-width:66ch}@media(max-width:860px){#questions .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="questions"><div class="in"><h2>Fair questions</h2><dl>
+  <div><dt>Is this legal?</dt><dd>Yes. Every target is invented and runs inside the page, so nothing you type reaches a real computer. Doing the same to a system without the owner's written permission is a crime in most countries, and the game says so often.</dd></div>
+  <div><dt>Do I need to know anything first?</dt><dd>No. The first job is finding your way around the computer. If you get stuck, ask Mags, your boss. She starts with a nudge and will give you the exact command if you need it. There is also a step-by-step mode in Settings.</dd></div>
+  <div><dt>Will it teach me real skills?</dt><dd>The basics, yes. The commands follow the real tools: nmap, curl, gobuster, john, ssh and grep. It is a simulation, so the next step is a real practice range such as <a href="https://overthewire.org/wargames/bandit/">OverTheWire</a> or the <a href="https://portswigger.net/web-security">Web Security Academy</a>, which are both free and legal.</dd></div>
+  <div><dt>Does it work on a phone?</dt><dd>Yes, with extra keys above the keyboard. A computer is nicer, because you can have several windows open.</dd></div>
+  <div><dt>Do I need an account?</dt><dd>No. Your game is saved in your browser, and you can move it with a code. If you join the leaderboards or a duel, your username and scores are stored online for other players to see, so do not use your real name.</dd></div>
+</dl></div></section>
+
+<style>
+#end{position:relative;overflow:hidden;background:#010b0c;text-align:center}#end svg.m{position:absolute;inset:0;width:100%;height:100%;opacity:.55}#end .in{position:relative;display:grid;gap:26px;justify-items:center}#end h2{max-width:18ch;color:#fff}
+footer{background:#000;padding:34px 0}footer .in{display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center;justify-content:space-between}footer img{width:220px}footer p{font-size:15px}
+</style>
+<section id="end"><svg class="m" id="wm" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="in"><h2>You have new mail from Mags.</h2><a class="btn" href="play/">Sign in and read it</a></div></section>
+<footer><div class="in"><img src="assets/site/tinymana.webp" width="600" height="154" alt="Tiny Mana Studios"><p class="dim">HACKERZ is made by Tiny Mana Studios. All companies in it are fictional.</p></div></footer>
 
 <script src="js/util.js"></script>
 <script src="js/worldmap.js"></script>
 <script src="js/world.js"></script>
 <script src="js/shell.js"></script>
-<script src="js/gen.js"></script>
-<script src="js/os.js"></script>
-<script src="js/apps.js"></script>
-<script src="js/walls.js"></script>
-<script src="js/sites.js"></script>
-<script src="js/work.js"></script>
-<script src="js/online.js"></script>
 <script src="js/peaks.js"></script>
-<script src="js/music.js"></script>
-<script src="js/games.js"></script>
-<script src="js/start.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

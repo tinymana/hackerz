@@ -31,11 +31,11 @@ def type_(pg, c):
     i = pg.locator('.w.term.on .tline input'); i.fill(c); i.press('Enter')
     pg.wait_for_function("(()=>{const t=OS.wins.find(w=>w.id==='term').T;return !t.busy||t.waiting})()", timeout=20000)
 def signin(pg, name):
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/'); pg.fill('#handle', name); pg.click('#enter'); pg.wait_for_function('live'); pg.evaluate('G.speed=0.02')
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.fill('#handle', name); pg.click('#enter'); pg.wait_for_function('live'); pg.evaluate('G.speed=0.02')
 with sync_playwright() as p:
     b = p.chromium.launch(); cx = b.new_context(viewport={'width': 1440, 'height': 860}); pg = cx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/'); pg.wait_for_timeout(500); snap = lambda n, q=None: shots and (q or pg).screenshot(path=str(shots / f'{n}.png')); snap('lock')
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/play/'); pg.wait_for_timeout(500); snap = lambda n, q=None: shots and (q or pg).screenshot(path=str(shots / f'{n}.png')); snap('lock')
     signin(pg, 'Ian'); pg.wait_for_timeout(2300); snap('desktop')
     pg.click('.toast'); pg.click('[data-take=c0]'); type_(pg, 'nmap 10.20.1.5'); check('sudo apt install nmap' in pg.inner_text('.tlog'), 'tools are missing until installed'); type_(pg, 'sudo apt install nmap gobuster john hashid redis-tools whatweb'); snap('first-job')
     for cid, cmds in RUNS.items():
