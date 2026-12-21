@@ -3,64 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>HACKERZ</title>
-<meta name="claude:search" content="HACKERZ is a browser game that teaches ethical hacking. You log in to a fake desktop, take contracts from a security firm, and work in a simulated Linux terminal with nmap, curl, gobuster, john and ssh against fictional companies. Teal phosphor CRT look with a world map, network diagram and trace meter. In the spirit of Uplink; also a hacking simulator, CTF trainer and Linux command line tutor.">
+<meta name="claude:search" content="HACKERZ is a browser game that teaches ethical hacking. You log in to an ordinary modern desktop with a terminal, web browser, mail and files, take jobs by email, and break into fictional companies using real nmap, curl, gobuster, john and ssh syntax. Endless generated jobs, a daily contract and attacker against defender duels. Dark desktop with teal key art. In the spirit of Uplink; also a hacking simulator, CTF trainer and Linux tutor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Learn ethical hacking in a simulated terminal. Nine contracts, real commands, fictional targets.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap">
+<meta name="description" content="Learn ethical hacking on a simulated computer. Real commands, fictional targets, endless jobs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="off">
-
-<section id="title">
+<body>
+<section id="lock">
   <img src="assets/title.jpg" alt="HACKERZ, ethical penetration simulator. A teal terminal desktop with a glowing world map." width="1344" height="756">
   <form id="login" autocomplete="off">
-    <h1>Kestrel remote terminal</h1>
-    <p id="motd">Lantern Row Security. We break in because the owner asked us to.</p>
-    <label for="handle">login:</label>
-    <input id="handle" name="handle" maxlength="14" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="pick a handle">
-    <button id="enter">Log in</button>
-    <p class="dim">Every target is fictional and runs inside this page. The commands are real.</p>
+    <span id="face" aria-hidden="true"></span>
+    <div><label for="handle" id="motd">Choose a username</label><input id="handle" name="handle" maxlength="14" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="username"></div>
+    <button id="enter">Sign in</button>
+    <p>Every target is fictional and runs inside this page. The commands are real.</p>
   </form>
 </section>
 
 <div id="desk" hidden>
-  <header id="bar">
-    <b>HACKERZ</b>
-    <span id="where"></span>
-    <span class="risk" title="Trace risk: how much attention you have drawn"><span>Trace risk</span><i><u id="riskbar"></u></i><em id="risk">0%</em></span>
-    <span id="funds"></span>
-    <span id="rank"></span>
-    <button id="snd" aria-pressed="false">Sound off</button>
+  <div id="wall" aria-hidden="true"></div>
+  <header id="top">
+    <button id="apps" aria-expanded="false">Apps</button><button id="jobchip" hidden></button><span id="clock"></span>
+    <span id="trace" hidden><span>Trace</span><i><u id="riskbar"></u></i><em id="risk">0%</em></span><button id="snd" aria-pressed="false">Sound off</button><span id="who"></span>
   </header>
-
-  <main id="grid" data-tab="term">
-    <section id="job" class="pan"><h2>Contract</h2><div class="in" id="jobin"></div></section>
-    <section id="term" class="pan">
-      <h2 id="termt">Terminal</h2>
-      <button id="now"></button>
-      <div class="in" id="scr"><div id="log" aria-live="polite"></div>
-        <form id="line" autocomplete="off"><label id="ps" for="cmd"></label><input id="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="send" aria-label="Command line"></form></div>
-      <div id="keys"></div>
-    </section>
-    <section id="side">
-      <div class="pan map"><h2>Route</h2><svg id="map" viewBox="0 0 1000 440" role="img" aria-label="World map showing the route from Edinburgh to the client"></svg><p id="mapt"></p></div>
-      <div class="pan topo"><h2>Network</h2><svg id="topo" role="img" aria-label="Machines found so far"></svg></div>
-      <div class="pan traf"><h2>Traffic the client can see</h2><canvas id="traf"></canvas></div>
-    </section>
-  </main>
-
-  <nav id="dock">
-    <button data-tab="term" class="t">Terminal</button><button data-tab="job" class="t">Job</button><button data-tab="side" class="t">Map</button>
-    <button data-win="jobs">Contracts</button><button data-win="manual">Field manual</button><button data-win="shop">Upgrades</button><button data-win="report">Report</button><button data-win="settings">Settings</button>
-  </nav>
-  <div id="win" role="dialog" aria-modal="false" aria-labelledby="wint" hidden><header><h2 id="wint"></h2><button id="winx" aria-label="Close window">Close</button></header><div id="winb"></div></div>
+  <main id="wins"></main>
+  <div id="launch" hidden><label for="find" class="sr">Search apps</label><input id="find" placeholder="Search apps" autocomplete="off" spellcheck="false"><div id="lapps"></div></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <nav id="dock" aria-label="Dock"></nav>
 </div>
 
 <script src="js/util.js"></script>
 <script src="js/worldmap.js"></script>
 <script src="js/world.js"></script>
 <script src="js/shell.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/gen.js"></script>
+<script src="js/os.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/work.js"></script>
+<script src="js/online.js"></script>
+<script src="js/start.js"></script>
 </body>
 </html>

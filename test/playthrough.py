@@ -1,4 +1,4 @@
-"""Plays all nine contracts through the real page, typing only what the hints teach. Needs: pip install playwright"""
+"""Plays the story jobs, a generated job and duels through the real page. Needs: pip install playwright"""
 import pathlib, sys, http.server, threading, functools
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -22,35 +22,64 @@ RUNS = {
 }
 import re, hashlib
 fail = []
+def check(ok, what):
+    print(('ok   ' if ok else 'FAIL ') + what)
+    if not ok: fail.append(what)
+def type_(pg, c):
+    c = re.sub(r'@(finch|vinyl2026|Forklift2025!)(?=$|")', lambda m: hashlib.md5(m[1].encode()).hexdigest(), c)
+    pg.evaluate("OS.focus(OS.wins.find(w=>w.id==='term')||OS.open('term'))")
+    i = pg.locator('.w.term.on .tline input'); i.fill(c); i.press('Enter')
+    pg.wait_for_function("(()=>{const t=OS.wins.find(w=>w.id==='term').T;return !t.busy||t.waiting})()", timeout=20000)
+def signin(pg, name):
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/'); pg.fill('#handle', name); pg.click('#enter'); pg.wait_for_function('live'); pg.evaluate('G.speed=0.02')
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1440, 'height': 860})
-    pg.on('pageerror', lambda e: fail.append('page error: ' + str(e)))
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/'); snap = lambda n: shots and pg.screenshot(path=str(shots / f'{n}.png'))
-    pg.wait_for_timeout(500); snap('title'); pg.fill('#handle', 'Ian'); pg.click('#enter'); pg.wait_for_function("HZ.G.cur&&HZ.G.cur.id==='c0'&&!HZ.busy"); snap('c0-start')
-    pg.evaluate('HZ.G.speed=0.02')
+    b = p.chromium.launch(); cx = b.new_context(viewport={'width': 1440, 'height': 860}); pg = cx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/'); pg.wait_for_timeout(500); snap = lambda n, q=None: shots and (q or pg).screenshot(path=str(shots / f'{n}.png')); snap('lock')
+    signin(pg, 'Ian'); pg.wait_for_timeout(1100); snap('desktop')
+    pg.click('.toast'); pg.click('[data-take=c0]'); type_(pg, 'nmap 10.20.1.5'); check('sudo apt install nmap' in pg.inner_text('.tlog'), 'tools are missing until installed'); type_(pg, 'sudo apt install nmap gobuster john hashid redis-tools whatweb'); snap('first-job')
     for cid, cmds in RUNS.items():
-        if cid != 'c0': pg.evaluate(f"HZ.take('{cid}')")
-        for c in cmds:
-            c = re.sub(r'@(finch|vinyl2026|Forklift2025!)(?=$|")', lambda m: hashlib.md5(m[1].encode()).hexdigest(), c)
-            pg.fill('#cmd', c); pg.press('#cmd', 'Enter'); pg.wait_for_function('!HZ.busy||HZ.asking', timeout=20000)
-        st = pg.evaluate('({o:HZ.G.objs,p:Math.round(HZ.G.peak),t:document.getElementById("log").innerText})'); snap(cid)
-        print(cid, st['o'], 'peak risk', st['p']);
-        if not all(st['o']): fail.append(cid + ' unfinished'); print(st['t'][-2500:])
-        pg.click('#dock [data-win=report]'); n = pg.locator('#rep fieldset').count()
-        for i in range(n): pg.check(f'input[name=q{i}][value="0"]')
-        if cid == 'c1': snap('report')
-        pg.click('#rep button'); snap(cid + '-paid'); print('   grade', pg.inner_text('.grade strong'), pg.inner_text('.bill').replace('\n', ' | '))
-    # a reload keeps progress
-    pg.evaluate("HZ.take('c1')"); pg.fill('#cmd', 'scope'); pg.press('#cmd', 'Enter'); pg.fill('#cmd', 'nmap 10.20.1.9'); pg.press('#cmd', 'Enter'); pg.wait_for_timeout(200)
-    if 'out of scope' not in pg.inner_text('#log'): fail.append('scope guard')
-    pg.reload(); pg.click('#enter'); pg.wait_for_function("HZ.G.cur&&!HZ.busy")
-    if pg.evaluate("[HZ.S.money>0,HZ.G.objs[0],Object.keys(HZ.S.done).length]") != [True, True, 9]: fail.append('save did not restore')
-    for n, w, h in (('pane', 720, 860), ('phone', 390, 800)):
-        pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(300); snap(n)
-        if pg.evaluate('document.documentElement.scrollWidth>innerWidth'): fail.append(n + ' overflows')
-        for t in ('job', 'side'): pg.click(f'#dock [data-tab={t}]'); pg.wait_for_timeout(200); snap(f'{n}-{t}')
-        pg.click('#dock [data-tab=term]')
-    pg.click('#dock [data-win=jobs]'); snap('phone-jobs'); pg.click('#winx')
-    pg.evaluate("localStorage.clear()"); pg.close(); pg = b.new_page(viewport={'width': 390, 'height': 800}); pg.goto(f'http://127.0.0.1:{srv.server_port}/'); pg.wait_for_timeout(400); snap('phone-title')
-    b.close()
+        if cid != 'c0': pg.evaluate(f"take('{cid}')")
+        for c in cmds: type_(pg, c)
+        st = pg.evaluate('({o:G.objs,p:Math.round(G.peak)})'); check(all(st['o']), f"{cid} solved, peak trace {st['p']}")
+        if cid == 'c8': pg.evaluate("OS.open('net')"); snap('job-c8')
+        pg.evaluate("OS.open('report')"); n = pg.locator('.w.report fieldset').count()
+        for i in range(n): pg.check(f'.w.report input[name=q{i}][value="0"]')
+        pg.click('.w.report button.go'); print('     ', pg.inner_text('.grade strong'), pg.inner_text('.bill').replace('\n', ' | '))
+        if cid == 'c2': snap('report')
+    # the same job through the browser, no terminal
+    pg.evaluate("take('c5')"); pg.evaluate("OS.open('browser','http://10.52.8.30/')"); W = '.w.browser '
+    pg.fill(W + 'input[name=username]', 'tester'); pg.fill(W + 'input[name=password]', 'parcel-test'); pg.click(W + '.site form button'); pg.click(W + '.site .lnk >> nth=0'); pg.click(W + '[data-b=insp]'); pg.click(W + '[data-t=cookies]'); snap('browser')
+    pg.fill(W + '.url', 'http://10.52.8.30/api/invoices/1041'); pg.press(W + '.url', 'Enter'); pg.fill(W + '.url', 'http://10.52.8.30/download?file=../../../etc/passwd'); pg.press(W + '.url', 'Enter'); check(pg.evaluate('G.objs.every(Boolean)'), 'c5 solved in the browser alone')
+    pg.fill(W + '.url', 'sudo find'); pg.press(W + '.url', 'Enter'); check('GTFOBins: find' in pg.inner_text(W + '.pageview'), 'start page search')
+    # hostile input stays text
+    pg.evaluate("take('c4')"); pg.fill(W + '.url', "http://10.44.0.12/product?id=1'<img src=x onerror=window.pwn=1><script>window.pwn=1</script>"); pg.press(W + '.url', 'Enter'); pg.wait_for_timeout(200); check(not pg.evaluate('window.pwn'), 'nothing typed into a site can run')
+    # generated job, partial report
+    pg.evaluate("OS.open('mail')"); pg.evaluate("take('g.4242.7.webbak-redis-cookie-sudo')"); pg.wait_for_timeout(100); snap('generated'); t = pg.evaluate("G.cur.ctx.ip"); type_(pg, 'nmap -sV -p- ' + t); type_(pg, f"redis-cli -h {t} KEYS '*'")
+    pg.evaluate("OS.open('chat')"); pg.click('.w.chat [data-h]'); pg.click('.w.chat [data-h]'); pg.evaluate("OS.open('notes')"); snap('notes'); pg.evaluate("OS.open('report')")
+    for i in range(pg.locator('.w.report fieldset').count()): pg.check(f'.w.report input[name=q{i}][value="1"]')
+    pg.click('.w.report button.go'); check('What you missed' in pg.inner_text('.w.report'), 'partial report shows what was missed'); snap('missed')
+    # two terminals at once
+    pg.evaluate("G.speed=1;take('c1');for(const w of [...OS.wins])OS.close(w);OS.open('term');OS.open('term')"); a = pg.locator('.w.term').nth(0); c = pg.locator('.w.term').nth(1)
+    a.locator('.tline input').fill('nmap -sV 10.20.1.5', force=True); a.locator('.tline input').press('Enter'); c.locator('.tline input').fill('ftp 10.20.1.5', force=True); c.locator('.tline input').press('Enter'); pg.wait_for_timeout(500); c.locator('.tline input').fill('anonymous', force=True); c.locator('.tline input').press('Enter'); pg.wait_for_timeout(2200)
+    check('vsftpd' in a.inner_text() and 'Name (' in c.inner_text() and 'Nmap' not in c.inner_text(), 'two terminals work side by side')
+    # duels against the computer
+    pg.evaluate("for(const w of [...OS.wins])OS.close(w);startDuel({side:'blue',lv:2,seed:7,foe:'The computer'})"); pg.wait_for_timeout(16000); snap('defend'); ip = pg.evaluate("[...DU.foeIps][0]"); pg.fill('#du-ip', ip); pg.click('#du-f button'); check(pg.evaluate('DU.blocks') == 1, 'defender blocks the intruder'); check('customer' in pg.evaluate('duBlock(DU.good[0])'), 'blocking a customer costs time'); pg.evaluate('for(const g of DU.good.slice(1,3))duBlock(g)'); check(pg.evaluate('DU.over&&!DU.over[0]'), 'three customers blocked loses'); check(pg.evaluate("G.cur&&G.cur.id") == 'c1', 'the interrupted job comes back')
+    def attack(q):
+        q.evaluate('G.speed=0.02'); m = q.evaluate("({ip:DU.job.ctx.ip,u:DU.job.ctx.user,p:DU.job.ctx.pw,m:DU.mods,c:DU.job.ctx.code})"); type_(q, f"ssh {m['u']}@{m['ip']}"); type_(q, m['p']); return m
+    # two people, two pages, BroadcastChannel in place of the live service
+    FAKE = """NET.up=async()=>{};NET.sync=()=>{};NET.rpc=async(f,a)=>{const k='room';if(f==='room_open'){localStorage.setItem(k,'ABCDE');return 'ABCDE'}if(f==='room_take'){return [{name:'x',side:'blue'}]}return []};
+      NET.join=async(code,on,gone)=>{const c=new BroadcastChannel(code);c.onmessage=e=>on(e.data.t,e.data.d);return{send:(t,d)=>c.postMessage({t,d}),leave:()=>c.close()}}"""
+    cx2 = b.new_context(viewport={'width': 1440, 'height': 860}); d1 = cx2.new_page(); d1.on('pageerror', lambda e: errs.append(str(e))); signin(d1, 'blueteam'); d1.evaluate(FAKE); d2 = cx2.new_page(); d2.on('pageerror', lambda e: errs.append(str(e))); d2.goto(d1.url); d2.evaluate("start({user:'redteam',inst:{nmap:1,gobuster:1,'redis-tools':1}})"); d2.evaluate(FAKE)
+    d1.evaluate("OS.open('online')"); snap('online', d1); d1.click('[data-host=blue]'); d1.wait_for_function("lobby"); d2.evaluate("OS.open('online')"); d2.fill('#o-code', 'abcde'); d2.click('#o-join button'); d1.wait_for_function('DU'); d2.wait_for_function('DU'); check(d1.evaluate('DU.side+DU.foe+DU.seed') == 'blueredteam' + str(d2.evaluate('DU.seed')), 'two players share one duel')
+    m = attack(d2); type_(d2, 'curl http://' + m['ip'] + '/zzz'); d1.wait_for_timeout(2600); ip = d2.evaluate('G.exit'); check(ip in d1.evaluate("G.home.files[livePath()].c"), "the attacker's commands reach the defender's log")
+    d1.evaluate(f"duBlock('{ip}')"); d2.wait_for_function('G.cut'); type_(d2, 'curl http://' + m['ip'] + '/'); check('timed out' in d2.inner_text('.tlog'), 'a block cuts the attacker off'); type_(d2, 'rotate'); check(d2.evaluate('!G.cut&&G.exit') != ip, 'rotate gives a new address')
+    d1.evaluate("G.speed=1;DU.at=(ms,f)=>setTimeout(f,50);duClose(DU.mods[3])"); d2.wait_for_function('DU.closed.size===1'); snap('attack', d2); snap('defend-live', d1); d2.fill('#du-code', m['c']); d2.click('#du-f button'); d2.wait_for_function('DU.over'); d1.wait_for_function('DU.over'); check(d2.evaluate('DU.over[0]') and not d1.evaluate('DU.over[0]'), 'both sides agree who won'); snap('duel-end', d2)
+    # reload keeps progress
+    pg.reload(); pg.click('#enter'); pg.wait_for_function('live'); check(pg.evaluate("[S.money>0,G.cur.id,Object.keys(S.done).length,S.gd]") == [True, 'c1', 9, 1], 'progress survives a reload')
+    for n, w, h in (('pane', 760, 860), ('phone', 390, 800)):
+        pg.set_viewport_size({'width': w, 'height': h})
+        for a in ('mail', 'term', 'browser', 'online', 'set', 'files'): pg.evaluate(f"OS.open('{a}')"); pg.wait_for_timeout(120); (a in ('mail', 'term', 'browser')) and snap(f'{n}-{a}')
+        check(not pg.evaluate('document.documentElement.scrollWidth>innerWidth'), n + ' does not overflow'); pg.evaluate('for(const w of [...OS.wins])OS.close(w)')
+    snap('phone-home'); pg.click('#apps'); snap('phone-apps'); check(not errs, 'no script errors ' + '; '.join(errs[:4])); b.close()
 print('FAILED: ' + '; '.join(fail) if fail else 'ALL PASSED'); sys.exit(bool(fail))
