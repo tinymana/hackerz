@@ -14,6 +14,8 @@ No build step and no dependencies.
 
 Then open http://localhost:8000 for the website, or http://localhost:8000/play/ for the game. Any static host works (GitHub Pages, Vercel, Netlify): serve the repo root.
 
+Before pushing a change to `css/` or `js/`, run `sh tools/stamp.sh`. It versions the links so returning players get all the new files at once.
+
 ## Contracts
 
 | # | Contract | Teaches |
