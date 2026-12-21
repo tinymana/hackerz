@@ -36,7 +36,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); cx = b.new_context(viewport={'width': 1440, 'height': 860}); pg = cx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/'); pg.wait_for_timeout(500); snap = lambda n, q=None: shots and (q or pg).screenshot(path=str(shots / f'{n}.png')); snap('lock')
-    signin(pg, 'Ian'); pg.wait_for_timeout(1100); snap('desktop')
+    signin(pg, 'Ian'); pg.wait_for_timeout(2300); snap('desktop')
     pg.click('.toast'); pg.click('[data-take=c0]'); type_(pg, 'nmap 10.20.1.5'); check('sudo apt install nmap' in pg.inner_text('.tlog'), 'tools are missing until installed'); type_(pg, 'sudo apt install nmap gobuster john hashid redis-tools whatweb'); snap('first-job')
     for cid, cmds in RUNS.items():
         if cid != 'c0': pg.evaluate(f"take('{cid}')")
@@ -54,6 +54,20 @@ with sync_playwright() as p:
     pg.fill(W + '.url', 'sudo find'); pg.press(W + '.url', 'Enter'); check('GTFOBins: find' in pg.inner_text(W + '.pageview'), 'start page search')
     # hostile input stays text
     pg.evaluate("take('c4')"); pg.fill(W + '.url', "http://10.44.0.12/product?id=1'<img src=x onerror=window.pwn=1><script>window.pwn=1</script>"); pg.press(W + '.url', 'Enter'); pg.wait_for_timeout(200); check(not pg.evaluate('window.pwn'), 'nothing typed into a site can run')
+    # the desktop itself
+    pg.evaluate("G.speed=1;for(const w of [...OS.wins])OS.close(w)"); pg.wait_for_timeout(200)
+    def drag(x, y, X, Y): pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move((x + X) / 2, (y + Y) / 2, steps=4); pg.mouse.move(X, Y, steps=6); pg.wait_for_timeout(60)
+    G_ = lambda i: pg.evaluate(f"OS.wins[{i}].g"); mid = lambda i: (G_(i)['x'] + 200, G_(i)['y'] + 38 + 18)
+    pg.evaluate("OS.open('files')"); pg.wait_for_timeout(120); snap('swoosh'); pg.evaluate("OS.open('term')"); pg.wait_for_timeout(500)
+    pg.evaluate("OS.focus(OS.wins[0])"); drag(*mid(0), 2, 400); snap('snapping'); pg.mouse.up(); pg.evaluate("OS.focus(OS.wins[1])"); drag(*mid(1), 1438, 400); pg.mouse.up(); pg.wait_for_timeout(350)
+    a, c = G_(0), G_(1); check(abs(a['x'] + a['w'] + 8 - c['x']) < 1 and abs(a['w'] - c['w']) < 2, 'dragging to the sides splits the screen'); e = a['x'] + a['w']; drag(e + 1, 400, e + 161, 400); pg.mouse.up(); a, c = G_(0), G_(1); check(a['w'] > 850 and abs(a['x'] + a['w'] + 8 - c['x']) < 2, 'dragging the gap resizes both'); snap('split')
+    pg.evaluate("$('toasts').replaceChildren()"); drag(*mid(0), 560, 160); pg.mouse.up(); check(G_(0)['w'] == 620, 'pulling a window out restores its size'); g = G_(0); drag(g['x'] + g['w'] + 1, g['y'] + 38 + 200, g['x'] + g['w'] + 90, g['y'] + 38 + 200); pg.mouse.up(); check(G_(0)['w'] > 690, 'edges resize')
+    pg.evaluate("OS.open('mail');OS.open('music');OS.open('net')"); pg.wait_for_timeout(500); pg.keyboard.press('Control+Alt+Tab'); pg.wait_for_timeout(400); snap('overview'); pg.keyboard.press('Escape'); pg.click('#winm'); pg.wait_for_timeout(150); snap('menu'); pg.click('#menu .lay:nth-child(4) button >> nth=0'); pg.wait_for_timeout(500); snap('layout'); check(pg.evaluate("OS.wins.filter(w=>w.snap).length") == 3 + 1, 'a layout arranges the windows')
+    pg.click('#clock'); pg.wait_for_timeout(150); snap('quick'); pg.click('#quick [data-wp=peaks]'); pg.click('#quick [data-acc="#ff8b6b"]'); pg.click('#apps'); pg.wait_for_timeout(300); snap('launcher'); pg.keyboard.press('Escape')
+    pg.evaluate("OS.open('music');Music.play(0)"); pg.wait_for_timeout(1500); check(pg.evaluate('Music.el.currentTime>0&&!Music.el.paused'), 'music plays'); snap('music'); pg.evaluate("Music.advance()"); pg.wait_for_timeout(300); check(pg.evaluate("Music.cur.id") == 'graveyard-shift', 'the next track follows'); pg.evaluate("Music.play(TRACKS.length)"); pg.wait_for_timeout(700); check(pg.evaluate("Station.on&&Station.step>4&&Station.x.state") == 'running', 'the endless station plays'); pg.evaluate("Music.pause()")
+    for h in pg.evaluate('Object.keys(SITES)'):
+        pg.evaluate(f"OS.open('browser','http://{h}/')"); pg.wait_for_timeout(100); snap('site-' + h.split('.')[0]); l = pg.locator('.w.browser .web .lnk'); l.count() and l.last.click(); check(len(pg.inner_text('.w.browser .pageview')) > 60, h + ' opens')
+    pg.evaluate("OS.open('set','look')"); pg.wait_for_timeout(450); snap('settings'); pg.click('.w.set [data-set=btns][data-v=lights]'); pg.click('.w.set [data-t=desk]'); pg.click('.w.set [data-set=dock][data-v=left]'); pg.wait_for_timeout(300); pg.evaluate("OS.open('browser')"); pg.wait_for_timeout(400); snap('custom'); pg.evaluate("S.dock='bottom';OS.look();OS.open('about')"); pg.wait_for_timeout(400); snap('about'); pg.evaluate("for(const w of [...OS.wins])OS.close(w);G.speed=.02")
     # generated job, partial report
     pg.evaluate("OS.open('mail')"); pg.evaluate("take('g.4242.7.webbak-redis-cookie-sudo')"); pg.wait_for_timeout(100); snap('generated'); t = pg.evaluate("G.cur.ctx.ip"); type_(pg, 'nmap -sV -p- ' + t); type_(pg, f"redis-cli -h {t} KEYS '*'")
     pg.evaluate("OS.open('chat')"); pg.click('.w.chat [data-h]'); pg.click('.w.chat [data-h]'); pg.evaluate("OS.open('notes')"); snap('notes'); pg.evaluate("OS.open('report')")
