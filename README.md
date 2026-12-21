@@ -46,6 +46,7 @@ Duels work against the computer with no setup. Leaderboards and duels between pe
 - `js/walls.js`: wallpapers, Settings and About. Add a wallpaper by adding an entry to `WALLS`.
 - `js/sites.js`: the invented internet. Some posts hint at the current job.
 - `js/music.js`: the Music app and Ghost Signal, a station that composes itself in the browser.
+- `js/games.js`: LAN Sweeper.
 - `js/peaks.js`: track waveforms, made by `tools/add-music.py`.
 - `js/work.js`: mail, hints, notebook, reports and pay.
 - `js/online.js`: leaderboards, lobby and duels.

@@ -1,6 +1,6 @@
 // The desktop: windows, dock, launcher, notifications, sound and saving.
 const $ = id => document.getElementById(id), KEY = 'hackerz.save.1';
-const S = { user: '', money: 0, xp: 0, done: {}, upg: {}, pot: {}, inst: {}, cur: null, objs: [], home: {}, hist: [], peak: 0, bigHints: 0, strikes: 0, cracked: [], skills: {}, gd: 0, gn: 0, offers: [], mail: [], chat: [], read: {}, answers: {}, jar: {}, daily: {}, guided: false, wall: 'map', theme: 'teal', size: 14, accent: '#6ff0b4', corners: 'round', btns: 'right', glass: 'on', dock: 'bottom', dsize: 44, mag: true, anim: 'swoosh', vol: .5, track: 'cold-boot', rep: '', wins: 0, losses: 0, pid: '', sec: '', el: 0 };
+const S = { user: '', money: 0, xp: 0, done: {}, upg: {}, pot: {}, inst: {}, cur: null, objs: [], home: {}, hist: [], peak: 0, bigHints: 0, strikes: 0, cracked: [], skills: {}, gd: 0, gn: 0, offers: [], mail: [], chat: [], read: {}, answers: {}, jar: {}, daily: {}, guided: false, wall: 'map', theme: 'teal', size: 14, accent: '#6ff0b4', corners: 'round', btns: 'right', glass: 'on', dock: 'bottom', dsize: 44, mag: true, anim: 'swoosh', vol: .5, track: 'cold-boot', rep: '', sweep: {}, sweepK: 's', wins: 0, losses: 0, pid: '', sec: '', el: 0 };
 const BLANK = JSON.stringify(S);
 const money = n => '$' + Math.round(n).toLocaleString('en-US'), rank = () => RANKS.filter(r => S.xp >= r[0]).pop()[1];
 let live = false;
@@ -73,7 +73,7 @@ const OS = {
   // Redraw open windows that show changing things.
   poke(...ids) { for (const w of this.wins) if (ids.includes(w.id)) w.A.update ? w.A.update(w) : w.A.draw(w); this.dock(); this.bar(); },
   dock() {
-    const p = ['files', 'browser', 'term', 'mail', 'chat', 'notes', 'report', 'music', 'online', 'set'], more = [...new Set(this.wins.map(w => w.id))].filter(i => !p.includes(i)), n = unread(), h = [...p, ...more].map(i => `<button data-app="${i}" class="${this.wins.some(w => w.id === i) ? 'run' : ''} ${this.top?.id === i ? 'on' : ''}" aria-label="${APPS[i].name}">${icon(APPS[i].icon)}${i === 'mail' && n ? `<b>${n}</b>` : ''}<span>${APPS[i].name}</span></button>`).join(''); if (h !== this.dh) { this.dh = h; $('dock').innerHTML = h; }
+    const p = ['files', 'browser', 'term', 'mail', 'chat', 'notes', 'report', 'music', 'sweep', 'online', 'set'], more = [...new Set(this.wins.map(w => w.id))].filter(i => !p.includes(i)), n = unread(), h = [...p, ...more].map(i => `<button data-app="${i}" class="${this.wins.some(w => w.id === i) ? 'run' : ''} ${this.top?.id === i ? 'on' : ''}" aria-label="${APPS[i].name}">${icon(APPS[i].icon)}${i === 'mail' && n ? `<b>${n}</b>` : ''}<span>${APPS[i].name}</span></button>`).join(''); if (h !== this.dh) { this.dh = h; $('dock').innerHTML = h; }
   },
   bar() {
     const c = G.cur, h = Math.round(G.heat); $('jobchip').hidden = !c; if (c) $('jobchip').textContent = c.client; $('trace').hidden = !c || !G.hosts.length || !!G.tap; $('risk').textContent = h + '%'; $('riskbar').style.width = h + '%'; $('trace').className = h >= 75 ? 'hot' : h >= 40 ? 'mid' : ''; $('who').textContent = S.user; $('appname').textContent = this.top && !this.top.min ? this.top.A.name : 'Desktop';
