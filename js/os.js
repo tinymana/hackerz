@@ -1,6 +1,6 @@
 // The desktop: windows, dock, launcher, notifications, sound and saving.
 const $ = id => document.getElementById(id), KEY = 'hackerz.save.1';
-const S = { user: '', money: 0, xp: 0, done: {}, upg: {}, pot: {}, inst: {}, cur: null, objs: [], home: {}, hist: [], peak: 0, bigHints: 0, strikes: 0, cracked: [], skills: {}, gd: 0, gn: 0, offers: [], mail: [], chat: [], read: {}, answers: {}, jar: {}, daily: {}, guided: false, wall: 'map', theme: 'teal', size: 14, accent: '#6ff0b4', corners: 'round', btns: 'right', glass: 'on', dock: 'bottom', dsize: 44, mag: true, anim: 'swoosh', vol: .5, track: 'cold-boot', rep: '', sweep: {}, sweepK: 's', wins: 0, losses: 0, pid: '', sec: '', el: 0 };
+const S = { user: '', money: 0, xp: 0, done: {}, upg: {}, pot: {}, inst: {}, cur: null, objs: [], home: {}, hist: [], peak: 0, bigHints: 0, strikes: 0, cracked: [], skills: {}, gd: 0, gn: 0, offers: [], mail: [], chat: [], read: {}, answers: {}, jar: {}, daily: {}, guided: false, wall: 'map', theme: 'teal', size: 14, accent: '#6ff0b4', corners: 'round', btns: 'right', glass: 'on', dock: 'bottom', dsize: 44, mag: true, anim: 'swoosh', vol: .5, track: 'cold-boot', rep: '', sweep: {}, sweepK: 's', wins: 0, losses: 0, car: {}, rival: {}, fixes: [], rs: null, pid: '', sec: '', el: 0 };
 const BLANK = JSON.stringify(S);
 const money = n => '$' + Math.round(n).toLocaleString('en-US'), rank = () => RANKS.filter(r => S.xp >= r[0]).pop()[1];
 let live = false;
@@ -73,7 +73,7 @@ const OS = {
   // Redraw open windows that show changing things.
   poke(...ids) { for (const w of this.wins) if (ids.includes(w.id)) w.A.update ? w.A.update(w) : w.A.draw(w); this.dock(); this.bar(); },
   dock() {
-    const p = ['files', 'browser', 'term', 'mail', 'chat', 'notes', 'report', 'music', 'sweep', 'online', 'set'], more = [...new Set(this.wins.map(w => w.id))].filter(i => !p.includes(i)), n = unread(), h = [...p, ...more].map(i => `<button data-app="${i}" class="${this.wins.some(w => w.id === i) ? 'run' : ''} ${this.top?.id === i ? 'on' : ''}" aria-label="${APPS[i].name}">${icon(APPS[i].icon)}${i === 'mail' && n ? `<b>${n}</b>` : ''}<span>${APPS[i].name}</span></button>`).join(''); if (h !== this.dh) { this.dh = h; $('dock').innerHTML = h; }
+    const p = ['files', 'browser', 'term', 'mail', 'chat', 'notes', 'report', 'career', 'music', 'sweep', 'online', 'set'], more = [...new Set(this.wins.map(w => w.id))].filter(i => !p.includes(i)), n = unread(), h = [...p, ...more].map(i => `<button data-app="${i}" class="${this.wins.some(w => w.id === i) ? 'run' : ''} ${this.top?.id === i ? 'on' : ''}" aria-label="${APPS[i].name}">${icon(APPS[i].icon)}${i === 'mail' && n ? `<b>${n}</b>` : ''}<span>${APPS[i].name}</span></button>`).join(''); if (h !== this.dh) { this.dh = h; $('dock').innerHTML = h; }
   },
   bar() {
     const c = G.cur, h = Math.round(G.heat); $('jobchip').hidden = !c; if (c) $('jobchip').textContent = c.client; $('trace').hidden = !c || !G.hosts.length || !!G.tap; $('risk').textContent = h + '%'; $('riskbar').style.width = h + '%'; $('trace').className = h >= 75 ? 'hot' : h >= 40 ? 'mid' : ''; $('who').textContent = S.user; $('appname').textContent = this.top && !this.top.min ? this.top.A.name : 'Desktop';
@@ -130,7 +130,7 @@ $('snd').onclick = () => { if (sound) { sound.close(); sound = null; } else { tr
 
 function save() {
   if (!live) return; const p = '/home/' + S.user + '/'; S.home = Object.fromEntries(Object.entries(G.home.files).filter(([k]) => k.startsWith(p) && !k.endsWith('/live.log')).map(([k, f]) => [k.slice(p.length), f.d ? f : { c: f.c, o: f.o, m: f.m }]));
-  if (!G.tap && !G.cur?.duel) Object.assign(S, { cur: G.cur?.id || null, objs: G.objs, peak: G.peak, bigHints: G.bigHints, strikes: G.strikes || 0, cracked: [...G.cracked.keys()], el: G.cur ? Date.now() - G.t0 : 0 }); Object.assign(S, { pot: G.pot, inst: G.inst, hist: G.history.slice(-80) });
+  if (!G.tap && !G.cur?.duel) Object.assign(S, { cur: G.cur?.id || null, objs: G.objs, peak: G.peak, bigHints: G.bigHints, strikes: G.strikes || 0, cracked: [...G.cracked.keys()], el: G.cur ? Date.now() - G.t0 : 0, rs: repairState() }); Object.assign(S, { pot: G.pot, inst: G.inst, hist: G.history.slice(-80) });
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
 }
 function valid(d) { return d && typeof d === 'object' && typeof d.user === 'string' && /^[a-z][a-z0-9_-]{0,13}$/.test(d.user) && d.done && typeof d.done === 'object'; }

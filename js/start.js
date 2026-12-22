@@ -2,7 +2,7 @@
 function start(d) {
   Object.assign(S, JSON.parse(BLANK), d); G.user = S.user; G.upg = S.upg; G.pot = S.pot; G.inst = S.inst; G.history = [...S.hist]; G.cur = null; G.objs = []; G.hosts = []; G.boot(); desk = G.term;
   for (const [k, f] of Object.entries(S.home)) if (f && typeof f.m === 'string') G.home.files['/home/' + S.user + '/' + k] = f;
-  const c = getJob(S.cur); if (c && !c.duel) { const k = JSON.parse(JSON.stringify(S)); G.load(c); G.objs = c.obj.map((_, i) => !!k.objs[i]); G.peak = k.peak || 0; G.bigHints = k.bigHints || 0; G.strikes = k.strikes || 0; G.t0 = Date.now() - (k.el || 0); k.cracked.forEach(x => G.cracked.set(x, 1)); }
+  const c = getJob(S.cur); if (c && !c.duel) { const k = JSON.parse(JSON.stringify(S)); G.load(c); G.objs = c.obj.map((_, i) => !!k.objs[i]); G.peak = k.peak || 0; G.bigHints = k.bigHints || 0; G.strikes = k.strikes || 0; G.t0 = Date.now() - (k.el || 0); k.cracked.forEach(x => G.cracked.set(x, 1)); restoreRepair(k.rs); } careerTick();
   Music.i = Math.max(0, Music.all().findIndex(t => t.id === S.track)); Music.show(); OS.look(); $('post').hidden = true; phase = 'in'; $('desk').hidden = false; live = true; OS.dock(); OS.bar(); save(); clearInterval(lct); if (calm()) L.hidden = true; else { L.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: 620, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).onfinish = () => { L.hidden = true; }; $('dock').animate([{ transform: 'var(--dt) translate(var(--dx),var(--dy))' }, { transform: 'var(--dt)' }], { duration: 420, delay: 420, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.25,1)' }); }
 }
 // ---------- start-up, lock screen and sign-in ----------

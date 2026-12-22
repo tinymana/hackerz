@@ -36,6 +36,22 @@ There is no checklist. You get a goal and a scope, file a report whenever you li
 
 `js/gen.js` builds jobs from a seed by combining 17 technique modules (nine ways in, five ways to root, three investigations, plus pivoting). Jobs favour what the player has seen least or got wrong. The same id always builds the same job, which is how the daily contract and duels work.
 
+## Repairs
+
+After a generated job, the client may ask for the holes to be closed. `js/repair.js` turns the same job into a server with real config files, page code, services, a firewall and passwords. The player changes them, and `retest` replays each attack. It judges how the server behaves, not what was typed, so any correct fix counts and half-fixes fail. Breaking the site does not count as fixing it. Story jobs, web log jobs and password audits have no repair stage.
+
+## Career
+
+`js/career.js`: staff, freelance or own firm; four specialties; clients who come back; bids against a rival; and eight offers that test judgement, each with an explanation.
+
+## Tests
+
+    node test/generated.js 400     solves random jobs from their own hints
+    node test/repairs.js 400       repairs random jobs, plus right and wrong fixes
+    python3 test/playthrough.py    the whole game in a browser
+    python3 test/career.py         repairs and career in a browser
+    python3 test/site.py           the website
+
 ## Duels and leaderboards
 
 Duels work against the computer with no setup. Leaderboards and duels between people use the studio's `tiny-mana-jams` Supabase project. Run `supabase/hackerz_online.sql` there once to switch them on. Scores are calculated in the browser, so treat the boards as friendly, not cheat-proof.
